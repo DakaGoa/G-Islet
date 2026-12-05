@@ -13,6 +13,7 @@ mod prayer;
 mod store;
 mod sys;
 mod timers;
+mod update;
 mod usage;
 mod weather;
 mod watch;
@@ -27,6 +28,8 @@ fn main() -> eframe::Result {
         store::write_agent(args.get(2).map_or("done", String::as_str), args.get(3).map_or("", String::as_str));
         return Ok(());
     }
+    // Started by an update: let the old copy quit first. Every start removes a replaced exe left behind.
+    update::after_update((args.get(1).map(String::as_str) == Some("--after-update")).then(|| args.get(2).and_then(|p| p.parse().ok())).flatten());
     if !first_instance() {
         win::show_settings::request(); // already running: open its Settings instead
         return Ok(());

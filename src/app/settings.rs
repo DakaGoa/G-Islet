@@ -9,9 +9,9 @@ use std::sync::atomic::Ordering;
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
-const TABS: [&str; 8] = ["Look", "Notch", "Dock", "Alerts", "Widgets", "Tools", "Shortcuts", "General"];
+const TABS: [&str; 9] = ["Look", "Notch", "Dock", "Alerts", "Widgets", "Tools", "Shortcuts", "General", "About"];
 /// Segoe Fluent Icons glyph for each tab, in the order of TABS.
-const TAB_ICONS: [char; 8] = ['\u{E790}', '\u{E7F4}', '\u{E8A9}', '\u{EA8F}', '\u{ECA5}', '\u{E90F}', '\u{E765}', '\u{E713}'];
+const TAB_ICONS: [char; 9] = ['\u{E790}', '\u{E7F4}', '\u{E8A9}', '\u{EA8F}', '\u{ECA5}', '\u{E90F}', '\u{E765}', '\u{E713}', '\u{E946}'];
 
 /// Fonts that come with Windows, offered in General → Font. Files live in %WINDIR%\Fonts.
 const FONTS: [(&str, &str); 9] = [
@@ -453,6 +453,40 @@ impl App {
                 note(ui, "Win+G belongs to the Xbox Game Bar unless you turn the Game Bar off (Windows Settings → Gaming → Game Bar). The Dock's search icon works either way.");
             }
 
+            // ---------------- About ----------------
+            8 => {
+                use crate::update::{self, State};
+                section(ui, "G-Islet");
+                ui.label(RichText::new(format!("Version {}", update::VERSION)).color(pal.fg));
+                note(ui, "A free, open-source (MIT) Dynamic Island, Dock and desktop widgets for Windows. No account, no ads, no tracking. Your data stays in %APPDATA%\\G-Islet.");
+                ui.horizontal(|ui| {
+                    ui.hyperlink_to("Source code on GitHub", format!("https://github.com/{}", update::REPO));
+                    ui.hyperlink_to("Report a problem", format!("https://github.com/{}/issues", update::REPO));
+                    ui.hyperlink_to("What's new", format!("https://github.com/{}/releases", update::REPO));
+                });
+                section(ui, "Updates");
+                changed |= ui.checkbox(&mut self.cfg.auto_update, "Update automatically").changed();
+                note(ui, "Checks GitHub every 6 hours. A new version is downloaded, checked against its published checksum and installed, then G-Islet restarts by itself when the notch is closed.");
+                let state = self.update.lock().unwrap().clone();
+                ui.horizontal(|ui| {
+                    if ui.add_enabled(!state.busy(), egui::Button::new("Check for updates")).clicked() {
+                        update::check(&self.update, ui.ctx());
+                    }
+                    let (text, color) = match &state {
+                        State::Idle => (String::new(), pal.weak),
+                        State::Checking => ("Checking…".into(), pal.weak),
+                        State::UpToDate => (format!("You have the latest version ({}).", update::VERSION), pal.weak),
+                        State::Downloading(v) => (format!("Downloading {v}…"), pal.accent),
+                        State::Ready(v) => (format!("{v} installed. Restarting…"), pal.accent),
+                        State::Failed(e) => (e.clone(), Color32::from_rgb(255, 99, 88)),
+                    };
+                    if state.busy() {
+                        ui.spinner();
+                    }
+                    ui.label(RichText::new(text).color(color));
+                });
+            }
+
             // ---------------- General ----------------
             _ => {
                 section(ui, "Show");
@@ -511,9 +545,9 @@ impl App {
                         Err(e) => self.banner = Some((format!("Could not change startup: {e}"), now)),
                     }
                 }
-                section(ui, "About");
-                note(ui, "G-Islet is free and open source (MIT). No account, no ads, no tracking. Your data stays in %APPDATA%\\G-Islet.");
-                ui.add_space(12.0);
+                section(ui, "Quit");
+                note(ui, "Closes G-Islet and gives the taskbar back. Start it again from the Start menu.");
+                ui.add_space(6.0);
                 quit = ui.add(egui::Button::new(RichText::new("Quit G-Islet").color(Color32::WHITE)).fill(Color32::from_rgb(200, 60, 50))).clicked();
             }
         }

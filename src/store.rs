@@ -54,6 +54,8 @@ pub struct Config {
     pub zoom: u8,
     /// The notch glows for a moment when a notification arrives.
     pub glow: bool,
+    /// Check GitHub for a new version every few hours and install it without asking.
+    pub auto_update: bool,
     /// Show the notch at all (General: notch, Dock or both).
     pub notch: bool,
     /// The notch as a full-width bar across the top of the screen instead of an island.
@@ -161,6 +163,7 @@ impl Default for Config {
             font: String::new(),
             zoom: 100,
             glow: true,
+            auto_update: true,
             notch: true,
             notch_bar: false,
             notch_shape: 3,

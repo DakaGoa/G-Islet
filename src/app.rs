@@ -123,6 +123,9 @@ pub struct App {
     eyes_pupil: (i32, i32),
     fullscreen: bool,
     slow_at: Instant,
+    /// Update check: its progress, and when the next automatic one is due.
+    pub(crate) update: Arc<Mutex<crate::update::State>>,
+    update_at: Instant,
     // music
     media: Media,
     lyrics_on: Arc<AtomicBool>,
@@ -272,6 +275,8 @@ impl App {
             eyes_pupil: (0, 0),
             fullscreen: false,
             slow_at: now.checked_sub(Duration::from_secs(10)).unwrap_or(now),
+            update: Arc::default(),
+            update_at: now + Duration::from_secs(60),
             media: Media::spawn(ctx.clone(), lyrics_on.clone()),
             lyrics_on,
             art: None,
@@ -494,9 +499,25 @@ impl App {
             self.fullscreen = self.cfg.hide_fullscreen && win::fullscreen_app();
             self.taskbar();
             self.remind(now);
+            self.auto_update(ctx, now);
         }
         if self.prompter_on {
             self.prompter_pos += self.prompter_speed * ctx.input(|i| i.stable_dt).min(0.1);
+        }
+    }
+
+    /// Look for a new version a minute after start and then every 6 hours. Once one is installed,
+    /// restart into it as soon as the notch isn't open (a check started from Settings restarts at once).
+    fn auto_update(&mut self, ctx: &egui::Context, now: Instant) {
+        if self.cfg.auto_update && now >= self.update_at {
+            self.update_at = now + Duration::from_secs(6 * 3600);
+            crate::update::check(&self.update, ctx);
+        }
+        let ready = matches!(*self.update.lock().unwrap(), crate::update::State::Ready(_));
+        if ready && !self.open {
+            *self.update.lock().unwrap() = crate::update::State::Idle;
+            crate::update::relaunch();
+            ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Close);
         }
     }
 

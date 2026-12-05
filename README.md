@@ -91,15 +91,25 @@ No account, no ads, no tracking. Everything is stored in `%APPDATA%\G-Islet`.
 
 ## Install
 
-Download `g-islet-windows-x64` from the latest CI run, or build it yourself (below), then run:
+Download `g-islet.exe` and `install.ps1` from the [latest release](https://github.com/DakaGoa/G-Islet/releases/latest)
+into one folder (or build it yourself, below), then run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 It installs for your user only (no admin rights) to `%LOCALAPPDATA%\Programs\G-Islet`, adds a Start
-menu shortcut and an entry in **Settings > Apps**, and starts G-Islet. Run it again to update. To
-remove G-Islet use Settings > Apps, or `uninstall.ps1` (add `-RemoveData` to delete your settings too).
+menu shortcut and an entry in **Settings > Apps**, and starts G-Islet. To remove G-Islet use
+Settings > Apps, or `uninstall.ps1` (add `-RemoveData` to delete your settings too).
+
+**Updates are automatic.** A minute after start and then every 6 hours G-Islet asks GitHub for the latest
+release. If it is newer, G-Islet downloads `g-islet.exe`, checks it against the SHA-256 checksum GitHub
+publishes for it (and installs nothing if it doesn't match), puts it in place and restarts by itself once
+the notch is closed. Settings > About shows the version, has **Check for updates**, and can turn
+automatic updates off.
+
+Maintainers publish a release by bumping `version` in `Cargo.toml` and pushing a matching tag
+(`git tag v0.2.0 && git push --tags`); `.github/workflows/release.yml` builds and attaches the files.
 
 ## Build
 
@@ -127,6 +137,7 @@ Only these optional things, and only what they need. Each can be turned off.
 - **Calendar**: the `.ics` link you enter is fetched directly.
 - **Radio**: your search words go to [Radio Browser](https://www.radio-browser.info/); the station you pick streams from its own server.
 - **Dock search**: opens your browser at Google (AI Mode) with your question, or at Gemini. G-Islet itself sends nothing.
+- **Updates**: asks GitHub's API for the latest G-Islet release and downloads it (nothing about you is sent).
 
 Prayer times, world clock, calculator and screen time are worked out on your PC.
 
