@@ -8,6 +8,24 @@ message you set, or what your AI coding agent is doing. Hover it (or click, or p
 **Ctrl+Alt+Space**) and it opens into a panel. At the bottom of the screen a Dock holds your
 pinned and running apps, a Start button, and a small tray.
 
+## Screenshots
+
+The closed notch in the default **pill** style (net speed, day and time, eyes that follow the mouse):
+
+![The closed G-Islet notch, a floating pill](docs/screenshots/notch.png)
+
+The Dock: Start button, pinned and running apps, Google AI search, tray apps, volume, net speed,
+CPU and RAM, weather and the clock:
+
+![The G-Islet Dock](docs/screenshots/dock.png)
+
+<table>
+<tr>
+<td width="72%"><img src="docs/screenshots/settings.png" alt="G-Islet Settings, Look tab"><br>Settings: a tab for every area, each option on its own card.</td>
+<td width="28%"><img src="docs/screenshots/widgets.png" alt="G-Islet desktop widgets: clock, calendar, system, drives"><br>Desktop widgets: clock, calendar, system, drives.</td>
+</tr>
+</table>
+
 ## The island
 
 | Page | What it does |
