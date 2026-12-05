@@ -745,6 +745,21 @@ impl App {
                     p.text(pos2(left.min.x, rect.center().y + 7.0), egui::Align2::LEFT_CENTER, format!("↑ {}/s", sys::human(s.up)), font, pal.weak);
                 }
                 1 => widgets::text_in(ui, left, Layout::left_to_right(Align::Center), RichText::new(format!("{h:02}:{m:02}")).color(pal.fg).strong()),
+                3 => {
+                    // Battery ring, or CPU on a PC without a battery.
+                    let s = self.stats.lock().unwrap().clone();
+                    let (frac, text, color) = match s.battery {
+                        Some((b, charging)) => {
+                            let c = if charging { Color32::from_rgb(48, 209, 88) } else if b <= 20 { Color32::from_rgb(255, 69, 58) } else { pal.fg };
+                            (f32::from(b) / 100.0, format!("{b}%"), c)
+                        }
+                        None => (s.cpu / 100.0, format!("CPU {:.0}%", s.cpu), pal.accent),
+                    };
+                    let p = ui.painter();
+                    let c = pos2(left.min.x + 8.0, rect.center().y);
+                    widgets::ring(p, c, 7.0, frac, color, pal.weak.gamma_multiply(0.35));
+                    p.text(pos2(c.x + 14.0, c.y), egui::Align2::LEFT_CENTER, text, egui::FontId::proportional(12.0), pal.fg);
+                }
                 _ => {}
             },
         }
@@ -810,7 +825,15 @@ impl App {
             }
             None => {
                 if self.cfg.closed_left != 1 {
-                    widgets::text_in(ui, mid, Layout::centered_and_justified(egui::Direction::LeftToRight), RichText::new(format!("{h:02}:{m:02}  ·  {date}")).color(pal.weak).size(12.5));
+                    // "Sat 15:49": the day quiet, the time bigger and brighter.
+                    let day = date.split(' ').next().unwrap_or_default();
+                    let fmt = |size: f32, color: Color32| egui::TextFormat { font_id: egui::FontId::proportional(size), color, valign: Align::Center, ..Default::default() };
+                    let mut job = egui::text::LayoutJob::default();
+                    job.append(day, 0.0, fmt(12.5, pal.weak));
+                    job.append(&format!("{h:02}:{m:02}"), 7.0, fmt(16.5, pal.fg));
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(mid).layout(Layout::centered_and_justified(egui::Direction::LeftToRight)), |ui| {
+                        ui.add(egui::Label::new(job).selectable(false));
+                    });
                 }
             }
         }

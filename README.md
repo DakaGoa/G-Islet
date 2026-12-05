@@ -31,9 +31,11 @@ microphone or camera is in use. Alerts: downloads in progress (size and speed) a
 choose the level), upcoming events, prayer times, task reminders. New alerts make the notch glow for a moment.
 
 The notch opens and closes with a smooth morph and pages slide when you switch them. Right-click it
-for Settings, bringing back the Windows taskbar, or quitting G-Islet. Settings > Notch > Style turns it
-into a **bar across the top** (app in front, network speed, what's playing, clock, battery, volume)
-that keeps windows from covering it. Settings > General chooses **Notch and Dock, Notch only or Dock only**.
+for Settings, bringing back the Windows taskbar, or quitting G-Islet. Settings > Notch > Style picks
+its shape: **square** or **round** (hanging from the screen edge), **bubble** or **pill** (floating just
+below it, the default), or a **bar across the top** (app in front, network speed, what's playing, clock,
+battery, volume) that keeps windows from covering it. The closed notch can show a battery ring (CPU on a
+desktop) on the left. Settings > General chooses **Notch and Dock, Notch only or Dock only**.
 
 ## Desktop widgets
 

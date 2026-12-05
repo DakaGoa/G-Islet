@@ -24,13 +24,17 @@ impl App {
         let ctx = ui.ctx().clone();
         let pal = self.pal;
         let bar = self.cfg.notch_bar;
-        let er = if bar { 0.0 } else { self.ear_r() };
+        // Bubble and pill float a little below the screen edge; square and round hang from it.
+        let floating = !bar && self.cfg.notch_shape >= 2;
+        let gap = if floating { 8.0 } else { 0.0 };
+        let glass = self.cfg.theme == crate::store::Theme::Glass;
+        let er = if bar || floating { 0.0 } else { self.ear_r() };
         let m = self.monitor(now);
         let ppp = ctx.pixels_per_point();
         let size = if bar {
             vec2((m.rect.right - m.rect.left) as f32 / ppp, CLOSED_H + 6.0 + OPEN.y + 2.0)
         } else {
-            vec2(OPEN.x + 2.0 * (er + GLOW), OPEN.y + GLOW + 2.0)
+            vec2(OPEN.x + 2.0 * (er + GLOW), OPEN.y + GLOW + 2.0 + gap)
         };
         self.place(&ctx, size, now);
         self.appbar(bar && self.cfg.notch, ppp);
@@ -46,9 +50,14 @@ impl App {
         let p = ui.painter().clone();
         let mut region: Vec<Rect> = Vec::new();
         let mut hot: Vec<Rect> = Vec::new();
-        let r_open = (self.cfg.radius as f32 * 1.6).min(36.0);
+        let (r_closed, r_open): (f32, f32) = match self.cfg.notch_shape {
+            0 => (3.0, 6.0),
+            1 => (14.0, 24.0),
+            2 => (12.0, 24.0),
+            _ => (CLOSED_H / 2.0, 30.0),
+        };
         // The open panel is laid out at full size and revealed as the shape grows, so nothing reflows.
-        let open_rect = Rect::from_min_size(pos2(cx - OPEN.x / 2.0, full.min.y + if bar { CLOSED_H + 6.0 } else { 0.0 }), OPEN);
+        let open_rect = Rect::from_min_size(pos2(cx - OPEN.x / 2.0, full.min.y + if bar { CLOSED_H + 6.0 } else { gap }), OPEN);
         let shape;
         if bar {
             let strip = Rect::from_min_size(full.min, vec2(full.width(), CLOSED_H));
@@ -67,19 +76,33 @@ impl App {
         } else {
             let w = lerp(cw, OPEN.x, t);
             let h = lerp(CLOSED_H, OPEN.y, t);
-            shape = Rect::from_min_size(pos2(cx - w / 2.0, full.min.y), vec2(w, h));
-            let r = lerp(self.cfg.radius.min(17) as f32, r_open, t) as u8;
+            shape = Rect::from_min_size(pos2(cx - w / 2.0, full.min.y + gap), vec2(w, h));
+            let r = lerp(r_closed, r_open, t) as u8;
+            let corners = if floating { CornerRadius::same(r) } else { CornerRadius { nw: 0, ne: 0, sw: r, se: r } };
             if let Some(a) = self.glow(now) {
                 let shadow = egui::epaint::Shadow { offset: [0, 0], blur: GLOW as u8, spread: 1, color: pal.accent.gamma_multiply(a) };
-                p.add(shadow.as_shape(shape, CornerRadius::same(r)));
+                p.add(shadow.as_shape(shape, corners));
                 region.push(shape.expand(GLOW));
                 ctx.request_repaint();
+            } else if floating && !glass {
+                // A soft shadow under the floating island; the click shape grows to keep it unclipped.
+                let shadow = egui::epaint::Shadow { offset: [0, 3], blur: 12, spread: 0, color: egui::Color32::from_black_alpha(120) };
+                p.add(shadow.as_shape(shape, corners));
+                region.push(Rect::from_min_max(shape.min - vec2(10.0, 0.0), shape.max + vec2(10.0, 14.0)));
             }
-            p.rect_filled(shape, CornerRadius { nw: 0, ne: 0, sw: r, se: r }, pal.bg);
+            p.rect_filled(shape, corners, pal.bg);
+            if floating {
+                p.rect_stroke(shape, corners, Stroke::new(1.0, pal.fg.gamma_multiply(0.14)), egui::StrokeKind::Inside);
+            }
             widgets::ear(&p, shape.left_top(), er, true, pal.bg);
             widgets::ear(&p, shape.right_top(), er, false, pal.bg);
             region.push(shape.expand2(vec2(er, 0.0)));
-            hot.push(shape);
+            // Flinging the mouse to the screen edge still opens a floating island: the gap above it counts.
+            let reach = Rect::from_min_max(pos2(shape.min.x, full.min.y), shape.max);
+            if floating && !glass {
+                region.push(reach);
+            }
+            hot.push(reach);
             if t < 0.3 {
                 ui.scope_builder(egui::UiBuilder::new().max_rect(shape), |ui| {
                     ui.multiply_opacity(1.0 - t / 0.3);
@@ -96,7 +119,7 @@ impl App {
         }
         self.notch_hot = hot;
         // Glass: rounded click/blur shape, so the blur follows the island's corners.
-        let round = if self.cfg.theme == crate::store::Theme::Glass { (lerp(self.cfg.radius.min(17) as f32, r_open, t) * ppp) as i32 } else { 0 };
+        let round = if glass { (lerp(r_closed, r_open, t) * ppp) as i32 } else { 0 };
         self.set_notch_region(&region, full, ppp, round);
     }
 

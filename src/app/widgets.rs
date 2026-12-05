@@ -328,6 +328,17 @@ pub fn next_blink(t: f64) -> f64 {
     if phase < BLINK_FOR { BLINK_FOR - phase } else { BLINK_EVERY - phase }
 }
 
+/// A progress ring: a faint full circle with an arc over it for `frac` (0..1), starting at the top.
+pub fn ring(p: &egui::Painter, center: Pos2, radius: f32, frac: f32, color: Color32, track: Color32) {
+    p.circle_stroke(center, radius, Stroke::new(2.5, track));
+    let n = (frac.clamp(0.0, 1.0) * 40.0).ceil() as usize;
+    if n > 0 {
+        let a = |i: usize| -std::f32::consts::FRAC_PI_2 + std::f32::consts::TAU * frac.clamp(0.0, 1.0) * i as f32 / n as f32;
+        let pts = (0..=n).map(|i| center + radius * vec2(a(i).cos(), a(i).sin())).collect();
+        p.add(egui::Shape::line(pts, Stroke::new(2.5, color)));
+    }
+}
+
 pub fn eyes(p: &egui::Painter, center: Pos2, look: Vec2, t: f64, color: Color32, bg: Color32) {
     let blink = (t % BLINK_EVERY) < BLINK_FOR;
     for dx in [-8.0, 8.0] {

@@ -10,6 +10,8 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 const TABS: [&str; 8] = ["Look", "Notch", "Dock", "Alerts", "Widgets", "Tools", "Shortcuts", "General"];
+/// Segoe Fluent Icons glyph for each tab, in the order of TABS.
+const TAB_ICONS: [char; 8] = ['\u{E790}', '\u{E7F4}', '\u{E8A9}', '\u{EA8F}', '\u{ECA5}', '\u{E90F}', '\u{E765}', '\u{E713}'];
 
 /// Fonts that come with Windows, offered in General → Font. Files live in %WINDIR%\Fonts.
 const FONTS: [(&str, &str); 9] = [
@@ -55,34 +57,45 @@ impl App {
         let full = ui.max_rect();
         ui.painter().rect_filled(full, 0.0, pal.solid); // Settings stays opaque whatever the transparency
         let inner = full.shrink(16.0);
-        let side = Rect::from_min_size(inner.min, vec2(160.0, inner.height()));
-        let body = Rect::from_min_max(pos2(side.max.x + 20.0, inner.min.y), inner.max);
+        let side = Rect::from_min_size(inner.min, vec2(170.0, inner.height()));
+        let body = Rect::from_min_max(pos2(side.max.x + 26.0, inner.min.y), inner.max);
+        ui.painter().rect_filled(Rect::from_min_max(full.min, pos2(side.max.x + 10.0, full.max.y)), 0.0, pal.tile.gamma_multiply(0.6));
 
-        // Tabs down the left side.
+        // Tabs down the left side, under the app's mark and name.
         ui.scope_builder(egui::UiBuilder::new().max_rect(side), |ui| {
-            ui.label(RichText::new("Settings").size(22.0).strong().color(pal.fg));
-            ui.add_space(10.0);
+            let (head, _) = ui.allocate_exact_size(vec2(side.width(), 40.0), Sense::hover());
+            let mark = Rect::from_center_size(pos2(head.min.x + 16.0, head.center().y), vec2(30.0, 30.0));
+            ui.painter().rect_filled(mark, CornerRadius::same(8), Color32::BLACK);
+            widgets::eyes(ui.painter(), mark.center(), vec2(0.0, 0.0), 1.0, Color32::WHITE, Color32::BLACK);
+            ui.painter().text(pos2(mark.max.x + 10.0, head.center().y - 7.0), Align2::LEFT_CENTER, "G-Islet", FontId::proportional(15.0), pal.fg);
+            ui.painter().text(pos2(mark.max.x + 10.0, head.center().y + 9.0), Align2::LEFT_CENTER, "Settings", FontId::proportional(11.5), pal.weak);
+            ui.add_space(12.0);
             for (i, name) in TABS.iter().enumerate() {
                 let (r, resp) = ui.allocate_exact_size(vec2(side.width(), 32.0), Sense::click());
                 let sel = self.settings_tab == i;
-                if sel {
-                    ui.painter().rect_filled(r, CornerRadius::same(self.cfg.radius.min(10)), pal.accent);
-                } else if resp.hovered() {
-                    ui.painter().rect_filled(r, CornerRadius::same(self.cfg.radius.min(10)), pal.tile);
+                if sel || resp.hovered() {
+                    ui.painter().rect_filled(r, CornerRadius::same(8), if sel { pal.tile.gamma_multiply(2.2) } else { pal.tile });
                 }
-                let color = if sel { widgets::contrast(pal.accent) } else { pal.fg };
-                ui.painter().text(pos2(r.min.x + 12.0, r.center().y), Align2::LEFT_CENTER, *name, FontId::proportional(14.0), color);
+                if sel {
+                    let bar = Rect::from_min_size(pos2(r.min.x, r.center().y - 8.0), vec2(3.0, 16.0));
+                    ui.painter().rect_filled(bar, CornerRadius::same(2), pal.accent);
+                }
+                let color = if sel { pal.fg } else { pal.weak };
+                ui.painter().text(pos2(r.min.x + 16.0, r.center().y), Align2::CENTER_CENTER, TAB_ICONS[i], FontId::new(14.0, egui::FontFamily::Name("icons".into())), if sel { pal.accent } else { pal.weak });
+                ui.painter().text(pos2(r.min.x + 34.0, r.center().y), Align2::LEFT_CENTER, *name, FontId::proportional(14.0), color);
                 if resp.clicked() {
                     self.settings_tab = i;
                 }
             }
         });
-        ui.painter().vline(side.max.x + 10.0, inner.y_range(), egui::Stroke::new(1.0, pal.weak.gamma_multiply(0.25)));
 
         ui.scope_builder(egui::UiBuilder::new().max_rect(body), |ui| {
             ui.label(RichText::new(TABS[self.settings_tab.min(TABS.len() - 1)]).size(22.0).strong().color(pal.fg));
             ui.add_space(6.0);
-            egui::ScrollArea::vertical().id_salt(("settings", self.settings_tab)).auto_shrink(false).show(ui, |ui| self.settings_page(ui, now));
+            egui::ScrollArea::vertical().id_salt(("settings", self.settings_tab)).auto_shrink(false).show(ui, |ui| {
+                // Room on the sides for the cards drawn behind each section.
+                egui::Frame::new().inner_margin(egui::Margin { left: 14, right: 18, top: 0, bottom: 14 }).show(ui, |ui| self.settings_page(ui, now));
+            });
         });
     }
 
@@ -91,9 +104,22 @@ impl App {
         let mut changed = false;
         let mut quit = false;
         let before = self.cfg.clone();
+        // Text boxes and slider tracks a shade darker than the cards they sit on, so they stay visible.
+        ui.visuals_mut().extreme_bg_color = pal.solid;
+        ui.visuals_mut().widgets.inactive.bg_fill = pal.solid;
+        let card: std::cell::Cell<Option<(egui::layers::ShapeIdx, f32)>> = std::cell::Cell::new(None);
+        let close_card = |ui: &mut Ui| {
+            if let Some((idx, top)) = card.take() {
+                let r = Rect::from_min_max(pos2(ui.max_rect().min.x - 12.0, top), pos2(ui.max_rect().max.x + 12.0, ui.cursor().min.y + 8.0));
+                ui.painter().set(idx, egui::Shape::rect_filled(r, CornerRadius::same(10), pal.tile));
+            }
+        };
         let section = |ui: &mut Ui, title: &str| {
-            ui.add_space(12.0);
-            ui.label(RichText::new(title).strong().size(15.0).color(pal.accent));
+            close_card(ui);
+            ui.add_space(22.0);
+            card.set(Some((ui.painter().add(egui::Shape::Noop), ui.cursor().min.y - 10.0)));
+            ui.label(RichText::new(title).strong().size(14.5).color(pal.fg));
+            ui.add_space(2.0);
         };
         let note = |ui: &mut Ui, text: &str| {
             ui.label(RichText::new(text).small().color(pal.weak));
@@ -121,7 +147,8 @@ impl App {
                     }
                     changed |= ui.color_edit_button_srgb(&mut self.cfg.accent).changed();
                 });
-                section(ui, "Shape");
+                section(ui, "Corners");
+                note(ui, "How round the Dock, menus and panels are. The notch has its own styles under Notch.");
                 ui.horizontal(|ui| {
                     for (name, r) in [("Square", 0u8), ("Round", 16), ("Pill", 30)] {
                         if ui.selectable_label(self.cfg.radius == r, name).clicked() {
@@ -143,24 +170,33 @@ impl App {
             1 => {
                 section(ui, "Style");
                 ui.horizontal(|ui| {
-                    changed |= ui.radio_value(&mut self.cfg.notch_bar, false, "Island").changed();
-                    changed |= ui.radio_value(&mut self.cfg.notch_bar, true, "Bar across the top").changed();
+                    for (v, name) in [(0u8, "Square"), (1, "Round"), (2, "Bubble"), (3, "Pill")] {
+                        if ui.selectable_label(!self.cfg.notch_bar && self.cfg.notch_shape == v, name).clicked() {
+                            self.cfg.notch_bar = false;
+                            self.cfg.notch_shape = v;
+                            changed = true;
+                        }
+                    }
+                    if ui.selectable_label(self.cfg.notch_bar, "Bar").clicked() {
+                        self.cfg.notch_bar = true;
+                        changed = true;
+                    }
                 });
-                note(ui, "The bar shows the app in front, what's playing, the clock, battery and volume, and keeps windows from covering the top of the screen.");
+                note(ui, "Square and round hang from the top of the screen; bubble and pill float just below it. The bar spans the whole top, keeps windows from covering it, and shows the app in front, what's playing, the clock, battery and volume.");
                 section(ui, "Closed notch");
-                changed |= ui.checkbox(&mut self.cfg.ears, "Curved edges where the notch meets the screen top").changed();
+                changed |= ui.checkbox(&mut self.cfg.ears, "Curved edges where the notch meets the screen top (square and round)").changed();
                 changed |= ui.checkbox(&mut self.cfg.eyes, "Eyes on the notch (they follow the mouse)").changed();
                 ui.horizontal(|ui| {
                     ui.label("Left side shows");
-                    for (v, name) in [(0u8, "Net speed"), (1, "Clock"), (2, "Nothing")] {
-                        changed |= ui.radio_value(&mut self.cfg.closed_left, v, name).changed();
+                    for (v, name) in [(0u8, "Net speed"), (3, "Battery ring"), (1, "Clock"), (2, "Nothing")] {
+                        changed |= ui.selectable_value(&mut self.cfg.closed_left, v, name).changed();
                     }
                 });
                 changed |= ui.checkbox(&mut self.cfg.privacy_dot, "Dot when the microphone or camera is in use").changed();
                 section(ui, "Opening");
                 ui.horizontal(|ui| {
-                    changed |= ui.radio_value(&mut self.cfg.open_on_click, false, "Open on hover").changed();
-                    changed |= ui.radio_value(&mut self.cfg.open_on_click, true, "Open on click").changed();
+                    changed |= ui.selectable_value(&mut self.cfg.open_on_click, false, "Open on hover").changed();
+                    changed |= ui.selectable_value(&mut self.cfg.open_on_click, true, "Open on click").changed();
                 });
                 if !self.cfg.open_on_click {
                     changed |= ui.add(egui::Slider::new(&mut self.cfg.hover_ms, 0..=1500).text("ms hover delay")).changed();
@@ -427,7 +463,7 @@ impl App {
                 };
                 ui.horizontal(|ui| {
                     for (v, name) in [(0u8, "Notch and Dock"), (1, "Notch only"), (2, "Dock only")] {
-                        if ui.radio_value(&mut mode, v, name).changed() {
+                        if ui.selectable_value(&mut mode, v, name).changed() {
                             self.cfg.notch = mode != 2;
                             self.cfg.dock = mode != 1;
                             changed = true;
@@ -481,6 +517,7 @@ impl App {
                 quit = ui.add(egui::Button::new(RichText::new("Quit G-Islet").color(Color32::WHITE)).fill(Color32::from_rgb(200, 60, 50))).clicked();
             }
         }
+        close_card(ui);
         if changed {
             if self.cfg.focus_min != before.focus_min && !self.timer.running() && self.timer.mode == timers::Mode::Focus {
                 self.timer.set(timers::Mode::Focus, timers::mins(self.cfg.focus_min));
@@ -503,7 +540,7 @@ impl App {
 fn where_radio(ui: &mut Ui, v: &mut u8) -> bool {
     let mut changed = false;
     for (bits, name) in [(0u8, "Off"), (1, "Notch"), (2, "Dock"), (3, "Both")] {
-        changed |= ui.radio_value(v, bits, name).changed();
+        changed |= ui.selectable_value(v, bits, name).changed();
     }
     changed
 }

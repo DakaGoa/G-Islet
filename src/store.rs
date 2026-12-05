@@ -43,7 +43,7 @@ pub struct Config {
     pub radius: u8,
     pub ears: bool,
     pub eyes: bool,
-    /// What the closed island shows on the left: 0 network speed, 1 clock, 2 nothing.
+    /// What the closed island shows on the left: 0 network speed, 1 clock, 2 nothing, 3 battery (or CPU) ring.
     pub closed_left: u8,
     pub name: String,
     /// Background opacity of the notch and Dock, 30..=100 percent.
@@ -58,6 +58,8 @@ pub struct Config {
     pub notch: bool,
     /// The notch as a full-width bar across the top of the screen instead of an island.
     pub notch_bar: bool,
+    /// Shape of the island: 0 square, 1 round (both hang from the screen edge), 2 bubble, 3 pill (both float).
+    pub notch_shape: u8,
     /// AI agent usage: 0 off, 1 notch page, 2 Dock, 3 both.
     pub usage_where: u8,
     /// Download progress: 0 off, 1 notch, 2 Dock, 3 both.
@@ -161,6 +163,7 @@ impl Default for Config {
             glow: true,
             notch: true,
             notch_bar: false,
+            notch_shape: 3,
             usage_where: 1,
             progress_where: 3,
             search: true,
