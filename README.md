@@ -67,7 +67,7 @@ Terminal, Task Manager, Settings, Run, Lock, Sleep, Sign out, Restart and Shut d
 mouse if you like (only the one under the mouse). Right-click an empty part of the Dock to pin an app,
 open Settings or quit. Tray items: a search box that asks **Google AI Mode** (or opens Gemini with
 your question copied), AI agent usage, a download in progress, a ^ arrow listing the apps in the
-Windows system tray (click to open, right-click to pin), volume (scroll it; click for a
+Windows system tray (click to open; right-click to pin, open its file location or end the task), volume (scroll it; click for a
 sound mixer with the output device, master volume and a slider per app), network, CPU and memory, weather with air
 quality, the clock (opens Windows notifications), show desktop. The Dock can hide until you move the
 mouse to the bottom edge, and can be split in three: Start bottom-left, apps in the middle, tray
