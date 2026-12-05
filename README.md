@@ -10,6 +10,11 @@ pinned and running apps, a Start button, and a small tray.
 
 ## Screenshots
 
+The whole screen: the notch at the top, desktop widgets on the right and the Dock at the bottom
+(shown on a plain background instead of a wallpaper):
+
+![G-Islet on a whole screen: notch, desktop widgets and Dock](docs/screenshots/screen.png)
+
 The closed notch in the default **pill** style (net speed, day and time, eyes that follow the mouse):
 
 ![The closed G-Islet notch, a floating pill](docs/screenshots/notch.png)
