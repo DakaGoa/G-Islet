@@ -1,4 +1,4 @@
-# Recon: Intip + Vayli + Smart Notch + WacOS island → Islet
+# Recon: Intip + Vayli + Smart Notch + WacOS island → G-Islet
 
 Clean-room recon. Sources are public store listings and product sites only. No binaries,
 bundles, network traffic or source code of any of the four products were read or copied.
@@ -55,7 +55,7 @@ F04 Re-paste something: hover -> S05 -> type search -> click row (copies) 2 clic
     edge: password-manager copies are skipped, duplicate copies collapse
 F05 Park a file: drag file onto S01 -> S07 lists it; later open/reveal    0 clicks + drag
 F06 Away message: hover -> S10 -> type "Back in 10" -> Show               2 clicks
-F07 AI agent finished: hook runs `islet --agent done` -> S01 shows a dot + text
+F07 AI agent finished: hook runs `g-islet --agent done` -> S01 shows a dot + text
 ```
 
 ## 5. Components
@@ -77,7 +77,7 @@ Settings   theme, accent, tabs[], start_with_windows, city{name,lat,lon}, water_
 AgentState state (busy|ask|done), text, at         evidence: Intip/Smart Notch agent alerts high
 ```
 
-All stored locally as JSON in `%APPDATA%\Islet`. No account.
+All stored locally as JSON in `%APPDATA%\G-Islet`. No account.
 
 ## 7. Feature matrix
 

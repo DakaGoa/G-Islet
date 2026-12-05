@@ -529,7 +529,7 @@ impl App {
             }
             ui.label(RichText::new("(0 = off)").small().color(weak));
         });
-        ui.label(RichText::new("Timers keep running if you close Islet or restart the PC.").small().color(weak));
+        ui.label(RichText::new("Timers keep running if you close G-Islet or restart the PC.").small().color(weak));
     }
 
     fn clipboard(&mut self, ui: &mut Ui, now: Instant) {
@@ -561,7 +561,7 @@ impl App {
                 self.banner = Some((if ok { "Picture copied" } else { "Could not copy" }.into(), now));
             }
         }
-        ui.label(RichText::new("Click a row to copy it. Copies marked private by password managers are never saved. Pictures are kept only until Islet closes.").small().color(pal.weak));
+        ui.label(RichText::new("Click a row to copy it. Copies marked private by password managers are never saved. Pictures are kept only until G-Islet closes.").small().color(pal.weak));
         enum Act {
             Copy,
             Pin,
@@ -694,7 +694,7 @@ impl App {
         let midnight = cal::local_midnight(now);
         ScrollArea::vertical().id_salt("tasks").auto_shrink(false).max_height(ui.available_height() - 30.0).show(ui, |ui| {
             if self.tasks.is_empty() {
-                ui.label(RichText::new("Nothing to do. Add a task above; Islet reminds you when it's due.").color(pal.weak));
+                ui.label(RichText::new("Nothing to do. Add a task above; G-Islet reminds you when it's due.").color(pal.weak));
             }
             for (i, t) in self.tasks.iter_mut().enumerate() {
                 ui.horizontal(|ui| {
@@ -743,7 +743,7 @@ impl App {
         ui.spacing_mut().item_spacing = vec2(gap, gap);
         if u.claude.is_none() && u.codex.is_none() {
             ui.label(RichText::new("No AI agent logs found on this PC yet.").color(pal.fg));
-            ui.label(RichText::new("Islet reads Claude Code's logs in %USERPROFILE%\\.claude\\projects and Codex's in %USERPROFILE%\\.codex\\sessions. Nothing is sent anywhere.").color(pal.weak));
+            ui.label(RichText::new("G-Islet reads Claude Code's logs in %USERPROFILE%\\.claude\\projects and Codex's in %USERPROFILE%\\.codex\\sessions. Nothing is sent anywhere.").color(pal.weak));
             return;
         }
         ui.horizontal_top(|ui| {

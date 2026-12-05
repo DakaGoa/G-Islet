@@ -38,7 +38,7 @@ impl App {
         static ICON: OnceLock<Arc<egui::IconData>> = OnceLock::new();
         let icon = ICON.get_or_init(|| Arc::new(egui::IconData { rgba: crate::icon::icon_rgba(256), width: 256, height: 256 }));
         let builder = egui::ViewportBuilder::default()
-            .with_title("Islet Settings")
+            .with_title("G-Islet Settings")
             .with_inner_size([780.0, 560.0])
             .with_min_inner_size([600.0, 420.0])
             .with_icon(icon.clone());
@@ -243,7 +243,7 @@ impl App {
                 });
                 section(ui, "Windows taskbar");
                 changed |= ui.checkbox(&mut self.cfg.hide_taskbar, "Hide the Windows taskbar (the Dock replaces it)").changed();
-                note(ui, "It comes back when you turn this off or quit Islet. The Win key still opens Start.");
+                note(ui, "It comes back when you turn this off or quit G-Islet. The Win key still opens Start.");
             }
 
             // ---------------- Alerts ----------------
@@ -273,7 +273,7 @@ impl App {
                 section(ui, "AI agents");
                 changed |= ui.checkbox(&mut self.cfg.agents, "Show AI agents (Claude Code, Codex…) on the notch").changed();
                 if self.cfg.agents {
-                    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "islet.exe".into());
+                    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "g-islet.exe".into());
                     ui.add(Label::new(RichText::new(format!("\"{exe}\" --agent busy|ask|done|clear \"Claude Code\"")).monospace().small()).wrap());
                     if ui.button("Copy the \"busy\" hook command").clicked() {
                         clip::copy(&format!("\"{exe}\" --agent busy \"Claude Code\""));
@@ -391,7 +391,7 @@ impl App {
             // ---------------- Shortcuts ----------------
             6 => {
                 section(ui, "Keyboard shortcuts");
-                note(ui, "They work everywhere, even when Islet is not in front. Untick one to give its keys back to other apps.");
+                note(ui, "They work everywhere, even when G-Islet is not in front. Untick one to give its keys back to other apps.");
                 egui::Grid::new("keys").num_columns(3).spacing(vec2(16.0, 8.0)).show(ui, |ui| {
                     for k in &super::keys::SHORTCUTS {
                         let mut on = !self.cfg.keys_off.iter().any(|x| x == k.id);
@@ -476,9 +476,9 @@ impl App {
                     }
                 }
                 section(ui, "About");
-                note(ui, "Islet is free and open source (MIT). No account, no ads, no tracking. Your data stays in %APPDATA%\\Islet.");
+                note(ui, "G-Islet is free and open source (MIT). No account, no ads, no tracking. Your data stays in %APPDATA%\\G-Islet.");
                 ui.add_space(12.0);
-                quit = ui.add(egui::Button::new(RichText::new("Quit Islet").color(Color32::WHITE)).fill(Color32::from_rgb(200, 60, 50))).clicked();
+                quit = ui.add(egui::Button::new(RichText::new("Quit G-Islet").color(Color32::WHITE)).fill(Color32::from_rgb(200, 60, 50))).clicked();
             }
         }
         if changed {
@@ -509,5 +509,5 @@ fn where_radio(ui: &mut Ui, v: &mut u8) -> bool {
 }
 
 fn settings_id() -> egui::ViewportId {
-    egui::ViewportId::from_hash_of("islet-settings")
+    egui::ViewportId::from_hash_of("g-islet-settings")
 }

@@ -222,9 +222,9 @@ impl App {
         }
         let pal = self.pal;
         let items: Vec<(char, &str)> = [
-            Some(('\u{E713}', "Islet settings")),
+            Some(('\u{E713}', "G-Islet settings")),
             self.cfg.hide_taskbar.then_some(('\u{E7C4}', "Bring back the Windows taskbar")),
-            Some(('\u{E7E8}', "Quit Islet")),
+            Some(('\u{E7E8}', "Quit G-Islet")),
         ]
         .into_iter()
         .flatten()
@@ -252,7 +252,7 @@ impl App {
             });
         });
         match picked {
-            Some("Islet settings") => self.open_settings(ui.ctx()),
+            Some("G-Islet settings") => self.open_settings(ui.ctx()),
             Some("Bring back the Windows taskbar") => {
                 self.cfg.hide_taskbar = false; // `taskbar()` gives it back within a second
                 self.save_cfg();

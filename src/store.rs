@@ -1,4 +1,4 @@
-//! Local storage in %APPDATA%\Islet. No account, nothing leaves the PC.
+//! Local storage in %APPDATA%\G-Islet. No account, nothing leaves the PC.
 
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::path::PathBuf;
@@ -134,13 +134,13 @@ pub struct Config {
     pub dock_split: bool,
     /// Rounded corners for the left, middle and right part.
     pub dock_round: [bool; 3],
-    /// Clicking the Dock's volume opens Islet's sound mixer (else Windows quick settings).
+    /// Clicking the Dock's volume opens G-Islet's sound mixer (else Windows quick settings).
     pub sound_mixer: bool,
     pub hide_taskbar: bool,
     pub pins: Vec<Pin>,
     /// False until the default pins were added once.
     pub pins_set: bool,
-    /// The taskbar's auto-hide state before Islet hid it, and whether Islet has it hidden now.
+    /// The taskbar's auto-hide state before G-Islet hid it, and whether G-Islet has it hidden now.
     pub taskbar_was_autohide: bool,
     pub taskbar_hidden_by_us: bool,
 }
@@ -260,7 +260,7 @@ pub fn unix_now() -> u64 {
 }
 
 pub fn dir() -> PathBuf {
-    let d = std::env::var_os("APPDATA").map_or_else(|| PathBuf::from("."), PathBuf::from).join("Islet");
+    let d = std::env::var_os("APPDATA").map_or_else(|| PathBuf::from("."), PathBuf::from).join("G-Islet");
     let _ = std::fs::create_dir_all(&d);
     d
 }
@@ -326,7 +326,7 @@ pub fn autostart() -> bool {
     use winreg::{RegKey, enums::HKEY_CURRENT_USER};
     RegKey::predef(HKEY_CURRENT_USER)
         .open_subkey(RUN_KEY)
-        .and_then(|k| k.get_value::<String, _>("Islet"))
+        .and_then(|k| k.get_value::<String, _>("G-Islet"))
         .is_ok()
 }
 
@@ -334,16 +334,16 @@ pub fn set_autostart(on: bool) -> std::io::Result<()> {
     use winreg::{RegKey, enums::HKEY_CURRENT_USER};
     let (key, _) = RegKey::predef(HKEY_CURRENT_USER).create_subkey(RUN_KEY)?;
     if on {
-        key.set_value("Islet", &format!("\"{}\"", std::env::current_exe()?.display()))
+        key.set_value("G-Islet", &format!("\"{}\"", std::env::current_exe()?.display()))
     } else {
-        match key.delete_value("Islet") {
+        match key.delete_value("G-Islet") {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
             _ => Ok(()),
         }
     }
 }
 
-/// Called from `islet --agent <state> [name]`. Unknown states are ignored.
+/// Called from `g-islet --agent <state> [name]`. Unknown states are ignored.
 pub fn write_agent(state: &str, text: &str) {
     let state = match state {
         "busy" | "ask" | "done" => state,

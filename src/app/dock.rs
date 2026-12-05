@@ -302,7 +302,7 @@ impl App {
 
     /// Show, place and draw the Dock window. Called once per frame from the island.
     pub(super) fn dock(&mut self, ctx: &egui::Context, now: Instant) {
-        let vp = egui::ViewportId::from_hash_of("islet-dock");
+        let vp = egui::ViewportId::from_hash_of("g-islet-dock");
         if !self.cfg.dock {
             return; // an immediate viewport that is not shown this frame is closed by egui
         }
@@ -365,7 +365,7 @@ impl App {
             ctx.send_viewport_cmd_to(vp, egui::ViewportCommand::InnerSize(size));
         }
         let builder = egui::ViewportBuilder::default()
-            .with_title("Islet Dock")
+            .with_title("G-Islet Dock")
             .with_decorations(false)
             .with_transparent(true)
             .with_always_on_top()
@@ -376,7 +376,7 @@ impl App {
             .with_position([-30000.0, -30000.0]);
         ctx.show_viewport_immediate(vp, builder, |ui, _| self.dock_ui(ui, &items, now));
         if self.dock.hwnd.is_none() {
-            self.dock.hwnd = win::own_window("Islet Dock").map(|h| {
+            self.dock.hwnd = win::own_window("G-Islet Dock").map(|h| {
                 win::no_activate(h, true);
                 win::plain_frame(h);
                 h.0 as isize
@@ -941,12 +941,12 @@ impl App {
                                 self.save_cfg();
                             }
                             ui.add(egui::Separator::default().spacing(6.0));
-                            if row(ui, icon::SETTINGS, "Islet settings") {
+                            if row(ui, icon::SETTINGS, "G-Islet settings") {
                                 close = true;
                                 let ctx = ui.ctx().clone();
                                 self.open_settings(&ctx);
                             }
-                            if row(ui, '\u{E7E8}', "Quit Islet") {
+                            if row(ui, '\u{E7E8}', "Quit G-Islet") {
                                 ui.ctx().send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Close);
                             }
                         }

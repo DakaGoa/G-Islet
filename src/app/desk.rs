@@ -60,7 +60,7 @@ fn default_spots(ids: &[String], area: Vec2, drives: usize) -> Vec<egui::Pos2> {
 
 impl App {
     pub(super) fn desk(&mut self, ctx: &egui::Context, now: Instant) {
-        let vp = egui::ViewportId::from_hash_of("islet-widgets");
+        let vp = egui::ViewportId::from_hash_of("g-islet-widgets");
         if self.cfg.widgets.is_empty() {
             self.desk = DeskState::default(); // the window closes when it isn't shown
             return;
@@ -69,7 +69,7 @@ impl App {
         let ppp = self.island_px.2.max(0.5);
         let size = vec2((m.right - m.left) as f32 / ppp, (m.bottom - m.top) as f32 / ppp);
         let builder = egui::ViewportBuilder::default()
-            .with_title("Islet Widgets")
+            .with_title("G-Islet Widgets")
             .with_decorations(false)
             .with_transparent(true)
             .with_taskbar(false)
@@ -79,7 +79,7 @@ impl App {
             .with_position([-30000.0, -30000.0]);
         ctx.show_viewport_immediate(vp, builder, |ui, _| self.desk_ui(ui));
         if self.desk.hwnd.is_none() {
-            self.desk.hwnd = win::own_window("Islet Widgets").map(|h| {
+            self.desk.hwnd = win::own_window("G-Islet Widgets").map(|h| {
                 win::no_activate(h, true);
                 win::plain_frame(h);
                 h.0 as isize

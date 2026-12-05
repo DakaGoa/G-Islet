@@ -1,6 +1,6 @@
 # Third-party notices
 
-Islet's own code is MIT. It is built with these open-source crates, plus their dependencies:
+G-Islet's own code is MIT. It is built with these open-source crates, plus their dependencies:
 
 - MIT and/or Apache-2.0: eframe/egui, windows (windows-rs), sysinfo, arboard, ureq, serde,
   serde_json, image, winreg, embed-resource (build only).
@@ -20,6 +20,6 @@ Run `cargo license` for the full list with licences.
 
 ## Fonts
 
-Islet uses the Segoe UI, Segoe Fluent Icons / MDL2 Assets and Segoe Script fonts already
+G-Islet uses the Segoe UI, Segoe Fluent Icons / MDL2 Assets and Segoe Script fonts already
 installed with Windows; it does not ship them. egui's bundled fallback fonts (Ubuntu-Light, Hack,
 Noto Emoji, emoji-icon-font) keep their own open licences.

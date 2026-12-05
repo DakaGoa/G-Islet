@@ -51,7 +51,7 @@ impl Player {
         let status = Arc::new(Mutex::new(Status::default()));
         let shared = status.clone();
         std::thread::spawn(move || {
-            // The sound device is opened on first use, so Islet holds no audio device while idle.
+            // The sound device is opened on first use, so G-Islet holds no audio device while idle.
             let mut out: Option<(MixerDeviceSink, Sink)> = None;
             let (mut files, mut index): (Vec<PathBuf>, usize) = (Vec::new(), 0);
             let set = |f: &dyn Fn(&mut Status)| {
@@ -194,7 +194,7 @@ fn open_stream(url: &str) -> Result<Decoder<NoSeek>, String> {
         return Err("Not a web address".into());
     }
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_connect(Some(Duration::from_secs(10))).build().into();
-    let resp = agent.get(url).header("User-Agent", "Islet/0.1").call().map_err(|e| format!("Station not reachable: {e}"))?;
+    let resp = agent.get(url).header("User-Agent", "G-Islet/0.1").call().map_err(|e| format!("Station not reachable: {e}"))?;
     let reader: Box<dyn Read + Send> = Box::new(resp.into_body().into_reader());
     Decoder::builder()
         .with_data(NoSeek(Mutex::new(reader), 0))

@@ -22,7 +22,7 @@ use eframe::egui;
 
 fn main() -> eframe::Result {
     let args: Vec<String> = std::env::args().collect();
-    // `islet --agent busy|ask|done|clear [name]` is called by AI-agent hooks; it only writes a state file.
+    // `g-islet --agent busy|ask|done|clear [name]` is called by AI-agent hooks; it only writes a state file.
     if args.get(1).map(String::as_str) == Some("--agent") {
         store::write_agent(args.get(2).map_or("done", String::as_str), args.get(3).map_or("", String::as_str));
         return Ok(());
@@ -33,7 +33,7 @@ fn main() -> eframe::Result {
     }
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("Islet")
+            .with_title("G-Islet")
             .with_decorations(false)
             .with_transparent(true)
             .with_always_on_top()
@@ -50,7 +50,7 @@ fn main() -> eframe::Result {
         },
         ..Default::default()
     };
-    eframe::run_native("Islet", options, Box::new(|cc| Ok(Box::new(app::App::new(cc)))))
+    eframe::run_native("G-Islet", options, Box::new(|cc| Ok(Box::new(app::App::new(cc)))))
 }
 
 fn first_instance() -> bool {
@@ -58,7 +58,7 @@ fn first_instance() -> bool {
     use windows::Win32::System::Threading::CreateMutexW;
     // The handle is kept for the life of the process on purpose.
     unsafe {
-        match CreateMutexW(None, true, windows::core::w!("Local\\Islet.SingleInstance")) {
+        match CreateMutexW(None, true, windows::core::w!("Local\\G-Islet.SingleInstance")) {
             Ok(_) => GetLastError() != ERROR_ALREADY_EXISTS,
             Err(_) => true,
         }

@@ -1,4 +1,4 @@
-//! Builds the app icon (drawn in src/icon.rs) into an .ico and embeds it in islet.exe.
+//! Builds the app icon (drawn in src/icon.rs) into an .ico and embeds it in g-islet.exe.
 //! If the Windows resource compiler is missing, the build still succeeds, just without an icon.
 
 use std::path::PathBuf;
@@ -52,12 +52,12 @@ fn main() {
     println!("cargo:rerun-if-changed=src/icon.rs");
     println!("cargo:rerun-if-changed=build.rs");
     let out = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
-    let ico_path = out.join("islet.ico");
+    let ico_path = out.join("g-islet.ico");
     if std::fs::write(&ico_path, ico(&[16, 24, 32, 48, 64, 256])).is_err() {
         println!("cargo:warning=could not write the icon; building without it");
         return;
     }
-    let rc = out.join("islet.rc");
+    let rc = out.join("g-islet.rc");
     let _ = std::fs::write(&rc, format!("1 ICON \"{}\"\n", ico_path.display().to_string().replace('\\', "\\\\")));
     if let Err(e) = embed_resource::compile(&rc, embed_resource::NONE).manifest_optional() {
         println!("cargo:warning=app icon not embedded: {e}");

@@ -1,4 +1,4 @@
-# Islet
+# G-Islet
 
 A free, open-source Dynamic Island **and Dock** for Windows 10 and 11, written in Rust.
 
@@ -31,7 +31,7 @@ microphone or camera is in use. Alerts: downloads in progress (size and speed) a
 choose the level), upcoming events, prayer times, task reminders. New alerts make the notch glow for a moment.
 
 The notch opens and closes with a smooth morph and pages slide when you switch them. Right-click it
-for Settings, bringing back the Windows taskbar, or quitting Islet. Settings > Notch > Style turns it
+for Settings, bringing back the Windows taskbar, or quitting G-Islet. Settings > Notch > Style turns it
 into a **bar across the top** (app in front, network speed, what's playing, clock, battery, volume)
 that keeps windows from covering it. Settings > General chooses **Notch and Dock, Notch only or Dock only**.
 
@@ -73,9 +73,9 @@ quality, the clock (opens Windows notifications), show desktop. The Dock can hid
 mouse to the bottom edge, and can be split in three: Start bottom-left, apps in the middle, tray
 bottom-right, each with or without rounded corners.
 
-**Hide the Windows taskbar** is off by default. When you turn it on, Islet remembers how your
-taskbar was set up and puts it back when you turn the option off or quit Islet (and on the next
-start if Islet ever crashed).
+**Hide the Windows taskbar** is off by default. When you turn it on, G-Islet remembers how your
+taskbar was set up and puts it back when you turn the option off or quit G-Islet (and on the next
+start if G-Islet ever crashed).
 
 ## Look
 
@@ -85,19 +85,19 @@ of the notch and Dock, the font (Windows fonts or any .ttf/.otf file) and the si
 of the Windows display scale, so it stays sharp on 4K). Every feature above has its own switch in
 Settings, as do the pages, the Dock and each tray item.
 
-No account, no ads, no tracking. Everything is stored in `%APPDATA%\Islet`.
+No account, no ads, no tracking. Everything is stored in `%APPDATA%\G-Islet`.
 
 ## Install
 
-Download `islet-windows-x64` from the latest CI run, or build it yourself (below), then run:
+Download `g-islet-windows-x64` from the latest CI run, or build it yourself (below), then run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-It installs for your user only (no admin rights) to `%LOCALAPPDATA%\Programs\Islet`, adds a Start
-menu shortcut and an entry in **Settings > Apps**, and starts Islet. Run it again to update. To
-remove Islet use Settings > Apps, or `uninstall.ps1` (add `-RemoveData` to delete your settings too).
+It installs for your user only (no admin rights) to `%LOCALAPPDATA%\Programs\G-Islet`, adds a Start
+menu shortcut and an entry in **Settings > Apps**, and starts G-Islet. Run it again to update. To
+remove G-Islet use Settings > Apps, or `uninstall.ps1` (add `-RemoveData` to delete your settings too).
 
 ## Build
 
@@ -106,13 +106,13 @@ cargo build --release
 cargo test
 ```
 
-The app is `target\release\islet.exe`. Turn on **Start with Windows** in Settings.
+The app is `target\release\g-islet.exe`. Turn on **Start with Windows** in Settings.
 
 ## AI agents on the island
 
-Make your agent's hooks run `islet.exe --agent <state> "<name>"`, where state is `busy`, `ask`,
+Make your agent's hooks run `g-islet.exe --agent <state> "<name>"`, where state is `busy`, `ask`,
 `done` or `clear`. For Claude Code, add hooks in `~/.claude/settings.json` that run, for example,
-`islet.exe --agent busy "Claude Code"` on `UserPromptSubmit`, `ask` on `Notification` and
+`g-islet.exe --agent busy "Claude Code"` on `UserPromptSubmit`, `ask` on `Notification` and
 `done` on `Stop`.
 
 ## What goes online
@@ -124,13 +124,13 @@ Only these optional things, and only what they need. Each can be turned off.
 - **Holidays**: your country code goes to [Nager.Date](https://date.nager.at/).
 - **Calendar**: the `.ics` link you enter is fetched directly.
 - **Radio**: your search words go to [Radio Browser](https://www.radio-browser.info/); the station you pick streams from its own server.
-- **Dock search**: opens your browser at Google (AI Mode) with your question, or at Gemini. Islet itself sends nothing.
+- **Dock search**: opens your browser at Google (AI Mode) with your question, or at Gemini. G-Islet itself sends nothing.
 
 Prayer times, world clock, calculator and screen time are worked out on your PC.
 
 ## Where the ideas come from
 
-Islet is a clean-room app inspired by the free features of Intip, Vayli and Smart Notch and by the
+G-Islet is a clean-room app inspired by the free features of Intip, Vayli and Smart Notch and by the
 Dynamic Island and Dock in WacOS. No code, assets, icons or text from any of them were used. See
 [`replica/recon.md`](replica/recon.md) for the feature research and
 [`replica/features.csv`](replica/features.csv) for what is in and what is out.

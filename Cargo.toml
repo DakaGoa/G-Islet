@@ -1,5 +1,5 @@
 [package]
-name = "islet"
+name = "g-islet"
 version = "0.1.0"
 edition = "2024"
 description = "A free, open-source Dynamic Island for Windows: music, timers, clipboard, notes, files and system stats in a notch."

@@ -83,7 +83,7 @@ impl Timer {
             Mode::Stopwatch => None,
         }
     }
-    /// A copy that survives a restart: a running timer keeps counting while Islet is closed.
+    /// A copy that survives a restart: a running timer keeps counting while G-Islet is closed.
     pub fn save(&self, now: Instant, unix_now: u64) -> Saved {
         Saved {
             mode: self.mode,

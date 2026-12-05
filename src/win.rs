@@ -1,4 +1,4 @@
-//! Small wrappers over the Windows APIs Islet needs: windows and monitors, keys, the shell,
+//! Small wrappers over the Windows APIs G-Islet needs: windows and monitors, keys, the shell,
 //! icons, the taskbar, time zones and the file picker. Everything here is plain Win32/COM.
 
 use eframe::egui::ColorImage;
@@ -76,7 +76,7 @@ pub fn pick_monitor(index: usize, follow_mouse: bool) -> Monitor {
 
 // ---------- our own windows ----------
 
-/// A top-level window of this thread (Islet's windows all belong to the UI thread) with this exact title.
+/// A top-level window of this thread (G-Islet's windows all belong to the UI thread) with this exact title.
 pub fn own_window(title: &str) -> Option<HWND> {
     struct Find {
         title: Vec<u16>,
@@ -203,7 +203,7 @@ pub fn no_activate(h: HWND, on: bool) {
     }
 }
 
-/// No Windows 11 rounded corners or border on our own frameless windows; Islet draws its own shape.
+/// No Windows 11 rounded corners or border on our own frameless windows; G-Islet draws its own shape.
 pub fn plain_frame(h: HWND) {
     use windows::Win32::Graphics::Dwm::{
         DWMNCRP_DISABLED, DWMWA_BORDER_COLOR, DWMWA_NCRENDERING_POLICY, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND, DwmSetWindowAttribute,
@@ -271,12 +271,12 @@ pub mod keys {
     pub const SEARCH: &[VIRTUAL_KEY] = &[VK_LWIN, VK_S];
 }
 
-/// Starting Islet again while it runs asks the running copy to open Settings, through this event.
+/// Starting G-Islet again while it runs asks the running copy to open Settings, through this event.
 pub mod show_settings {
     use windows::Win32::Foundation::{HANDLE, WAIT_OBJECT_0};
     use windows::Win32::System::Threading::{CreateEventW, EVENT_MODIFY_STATE, OpenEventW, SetEvent, WaitForSingleObject};
     use windows::core::w;
-    const NAME: windows::core::PCWSTR = w!("Local\\Islet.ShowSettings");
+    const NAME: windows::core::PCWSTR = w!("Local\\G-Islet.ShowSettings");
 
     /// For the running copy: the event to watch (auto-reset, so each request is seen once).
     pub fn listen() -> Option<isize> {
@@ -646,7 +646,7 @@ fn set_taskbar_autohide(on: bool) {
 }
 
 /// Hide the Windows taskbar (auto-hide + hidden, so the screen's full height is free) or bring
-/// it back. `restore_autohide` is what auto-hide was before Islet changed it.
+/// it back. `restore_autohide` is what auto-hide was before G-Islet changed it.
 pub fn set_taskbar_hidden(hidden: bool, restore_autohide: bool) {
     if hidden {
         if !taskbar_autohide() {

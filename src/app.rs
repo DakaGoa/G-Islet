@@ -85,8 +85,8 @@ const CLOSED_H: f32 = 34.0;
 /// Room round the closed notch for the alert glow.
 const GLOW: f32 = 14.0;
 
-/// Set while Islet has the Windows taskbar hidden: 1 = auto-hide was off before, 2 = it was on.
-/// A panic hook reads it to bring the taskbar back even if Islet crashes.
+/// Set while G-Islet has the Windows taskbar hidden: 1 = auto-hide was off before, 2 = it was on.
+/// A panic hook reads it to bring the taskbar back even if G-Islet crashes.
 static TASKBAR: AtomicU8 = AtomicU8::new(0);
 
 /// (searching now, last result)
@@ -142,7 +142,7 @@ pub struct App {
     hotkeys: Option<Hotkeys>,
     /// The keys_off list the shortcuts were registered with.
     hotkeys_off: Option<Vec<String>>,
-    /// Set when Islet is started again: open Settings.
+    /// Set when G-Islet is started again: open Settings.
     settings_event: Option<isize>,
     downloads: Receiver<PathBuf>,
     apps: Apps,
@@ -226,7 +226,7 @@ impl App {
     pub fn new(cc: &eframe::CreationContext) -> Self {
         let ctx = cc.egui_ctx.clone(); // fonts and zoom are applied on the first frame (see `style`)
         let mut cfg: Config = store::load("config.json");
-        // Islet stopped last time while it had the taskbar hidden (crash, power cut): give it back.
+        // G-Islet stopped last time while it had the taskbar hidden (crash, power cut): give it back.
         if cfg.taskbar_hidden_by_us && !cfg.hide_taskbar {
             win::set_taskbar_hidden(false, cfg.taskbar_was_autohide);
             cfg.taskbar_hidden_by_us = false;
@@ -609,7 +609,7 @@ impl App {
     /// Size the window and put it at the top centre of the chosen display (physical pixels).
     fn place(&mut self, ctx: &egui::Context, size: Vec2, now: Instant) {
         if self.hwnd.is_none() {
-            self.hwnd = win::own_window("Islet").map(|h| {
+            self.hwnd = win::own_window("G-Islet").map(|h| {
                 win::plain_frame(h);
                 h.0 as isize
             });

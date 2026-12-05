@@ -1,4 +1,4 @@
-//! Islet's own screenshot tool: whole screen or a dragged part of it, after an optional delay.
+//! G-Islet's own screenshot tool: whole screen or a dragged part of it, after an optional delay.
 //! The picture is copied to the clipboard and/or saved to Pictures\Screenshots.
 
 use super::App;
@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 pub struct Pending {
     region: bool,
     at: Instant,
-    /// When Islet hid itself; the grab happens a moment later so the screen has redrawn.
+    /// When G-Islet hid itself; the grab happens a moment later so the screen has redrawn.
     hidden_since: Option<Instant>,
 }
 
@@ -32,7 +32,7 @@ impl App {
         self.shot = Some(Pending { region, at: now + delay, hidden_since: None });
     }
 
-    /// True while Islet keeps out of the picture.
+    /// True while G-Islet keeps out of the picture.
     pub(super) fn shot_hidden(&self) -> bool {
         self.select.is_some() || self.shot.as_ref().is_some_and(|s| s.hidden_since.is_some())
     }
@@ -94,12 +94,12 @@ impl App {
 
     /// A borderless window over the display showing the frozen screen; drag to pick, Esc to cancel.
     fn select_window(&mut self, ctx: &egui::Context, now: Instant) {
-        let vp = egui::ViewportId::from_hash_of("islet-select");
+        let vp = egui::ViewportId::from_hash_of("g-islet-select");
         let Some(sel) = &self.select else { return };
         let ppp = ctx.pixels_per_point();
         let size = vec2(sel.px.2 as f32 / ppp, sel.px.3 as f32 / ppp);
         let builder = egui::ViewportBuilder::default()
-            .with_title("Islet Capture")
+            .with_title("G-Islet Capture")
             .with_decorations(false)
             .with_always_on_top()
             .with_taskbar(false)
@@ -149,7 +149,7 @@ impl App {
         });
         if let Some(sel) = &mut self.select
             && sel.hwnd.is_none()
-            && let Some(h) = win::own_window("Islet Capture")
+            && let Some(h) = win::own_window("G-Islet Capture")
         {
             win::plain_frame(h);
             win::set_window_rect(h, sel.px.0, sel.px.1, sel.px.2, sel.px.3);
@@ -167,13 +167,13 @@ impl App {
     }
 }
 
-/// Save as Pictures\Screenshots\Islet YYYY-MM-DD HHMMSS.png.
+/// Save as Pictures\Screenshots\G-Islet YYYY-MM-DD HHMMSS.png.
 fn save_png(w: u32, h: u32, rgba: Vec<u8>) -> Option<std::path::PathBuf> {
     let dir = win::pictures_dir()?.join("Screenshots");
     std::fs::create_dir_all(&dir).ok()?;
     let (y, mo, d) = crate::cal::today();
     let mins = crate::cal::now_minutes();
-    let name = format!("Islet {y}-{mo:02}-{d:02} {:02}{:02}{:02}.png", mins / 60, mins % 60, store::unix_now() % 60);
+    let name = format!("G-Islet {y}-{mo:02}-{d:02} {:02}{:02}{:02}.png", mins / 60, mins % 60, store::unix_now() % 60);
     let path = dir.join(name);
     image::RgbaImage::from_raw(w, h, rgba)?.save(&path).ok()?;
     Some(path)

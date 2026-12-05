@@ -1,4 +1,4 @@
-// Islet's icon, drawn in code (no image files): a black rounded square with two white eyes, like
+// G-Islet's icon, drawn in code (no image files): a black rounded square with two white eyes, like
 // the closed island. Also used by build.rs (through `include!`), so it uses only `std`.
 
 /// RGBA pixels, `size` × `size`, straight (not premultiplied) alpha.

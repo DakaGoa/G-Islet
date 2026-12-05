@@ -6,7 +6,7 @@ use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-const UA: &str = concat!("Islet/", env!("CARGO_PKG_VERSION"), " (open-source notch app for Windows)");
+const UA: &str = concat!("G-Islet/", env!("CARGO_PKG_VERSION"), " (open-source notch app for Windows)");
 
 #[derive(Default)]
 pub struct WState {
