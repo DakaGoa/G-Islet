@@ -1,0 +1,73 @@
+feature,area,priority,original,clone,notes
+Island at top centre that opens on hover,shell,must,Intip+Vayli+SmartNotch+WacOS,yes,hover delay or click-to-open
+Clock in the closed island,shell,must,Intip,yes,or network speed or nothing
+Eyes on the closed island,shell,could,Intip,yes,follow the mouse; EQ bars while music plays
+Hide over fullscreen apps,shell,should,Intip+SmartNotch,yes,SHQueryUserNotificationState
+Choose monitor or follow the mouse,shell,should,SmartNotch,yes,
+Open with Ctrl+Alt+Space,shell,should,SmartNotch,yes,RegisterHotKey
+Square / round / pill look with roundness slider,settings,must,request,yes,0-30 px
+Dark light cream (orange+black) and dark cream themes,settings,must,request,yes,
+Now playing with art and controls (any app using Windows media controls),media,must,all four,yes,WinRT GlobalSystemMediaTransportControls
+Seek bar,media,should,Intip+SmartNotch,yes,TryChangePlaybackPositionAsync
+Synced lyric line,media,should,Intip+SmartNotch,yes,LRCLIB free open API
+Scroll on island to change volume with OSD,media,could,SmartNotch+WacOS,yes,IAudioEndpointVolume
+Built-in player for local music,media,could,SmartNotch,yes,MP3 FLAC OGG WAV via rodio/Symphonia; no AAC
+Internet radio,media,could,SmartNotch,yes,Radio Browser directory; MP3 streams only
+Pomodoro focus with breaks,timers,must,all three,yes,
+Countdown and stopwatch,timers,must,Vayli+SmartNotch,yes,keep counting across restarts
+Water reminder,timers,should,Intip+Vayli,yes,
+Time left shown in closed island,timers,must,Vayli+SmartNotch,yes,
+Clipboard history with search,clipboard,must,Vayli+SmartNotch+WacOS,yes,text saved; images kept in memory only
+Pin clipboard items,clipboard,should,Vayli,yes,
+Skip password-manager copies,clipboard,must,Vayli,yes,ExcludeClipboardContentFromMonitorProcessing
+Quick notes with autosave,notes,must,Vayli+Intip,yes,
+File shelf: drop files on island,files,should,Vayli+SmartNotch(Pro),yes,
+Drag files back out of the shelf,files,could,SmartNotch,yes,SHDoDragDrop
+New downloads alert and add to shelf,files,could,SmartNotch,yes,polls the Downloads folder
+CPU RAM disk battery network speed,system,must,all three,yes,
+Charging and low-battery alerts,system,should,SmartNotch,yes,low level is a setting (default 15%)
+Microphone and camera in-use dot,system,should,SmartNotch,yes,Windows privacy ConsentStore
+Weather for a city,weather,should,all three,yes,Open-Meteo free no key CC-BY
+Air quality,weather,could,SmartNotch,yes,Open-Meteo air quality (US AQI)
+Calendar month view,calendar,should,Vayli+SmartNotch,yes,
+Calendar events from an .ics link,calendar,should,SmartNotch,yes,repeating events show only their first date
+Public holidays,calendar,could,Vayli,yes,Nager.Date
+Message banner on the island,message,should,Vayli,yes,
+AI agent status from Claude Code / Codex hooks,agents,should,Intip+SmartNotch(Pro),yes,CLI flag writes a state file
+Choose which tabs show,settings,should,Vayli,yes,
+Every feature can be turned off,settings,must,request,yes,
+Start with Windows,settings,must,all,yes,HKCU Run key
+Single instance,shell,must,all,yes,
+Battery saver: slower refresh on battery,shell,could,Intip+SmartNotch,yes,
+Screen time per app,focus,could,Vayli,yes,counted while you are active; stored locally
+World clock,clock,could,Vayli,yes,Windows time zones
+Calculator and unit converter (no currency),units,could,Vayli,yes,
+Teleprompter,tools,could,SmartNotch,yes,
+Screenshot (part or whole screen) with timer,capture,could,SmartNotch,yes,own tool: BitBlt capture + drag-to-select overlay; clipboard and/or PNG in Pictures\Screenshots
+Screen recording,capture,could,SmartNotch,yes,opens the Windows Snipping Tool
+Prayer times,tools,could,SmartNotch,yes,computed locally with standard formulas
+Dock with pins running apps and tray,dock,could,Intip+WacOS,yes,magnify; autohide; right-click menu
+Start button in the dock,dock,could,WacOS,yes,opens the Windows Start menu
+Hide the Windows taskbar,dock,could,WacOS,yes,off by default; restored on exit
+App icon and installer,shell,should,all,yes,per-user install.ps1 and uninstall.ps1
+Send files to a phone,files,skip,SmartNotch,no,needs a phone app and pairing service
+App notifications (WhatsApp Discord),notifications,skip,Intip,no,needs MSIX package identity
+Currency conversion,units,skip,Vayli,no,needs a rates feed with terms
+Analytics (Plausible DataFast),specialist,skip,Vayli,no,third-party account and key
+Revenue (Stripe Gumroad),specialist,skip,Vayli,no,third-party account and key
+Pro/Plus paid features,all,skip,Intip+SmartNotch,no,left out on request
+Glow round the notch on new alerts,shell,could,Intip,yes,3 s accent pulse; toggle in Alerts
+Global keyboard shortcuts,shell,should,Intip+Vayli,yes,RegisterHotKey; each can be turned off; shows when taken
+Sound mixer in the Dock,dock,should,WacOS,yes,output device (IPolicyConfig) + master + per-app volume (audio sessions)
+Transparency font and size settings,look,could,Vayli,yes,Settings > General
+No flash when the notch opens; morph and page-slide animations,shell,must,Intip+Vayli,yes,fixed-size window clipped by SetWindowRgn; egui animate_bool
+Right-click notch: settings / bring back taskbar / quit,shell,should,user request,yes,
+Top-bar style for the notch,shell,could,Vayli,yes,full-width bar; appbar reserves the strip
+Notch only / Dock only / both,shell,should,user request,yes,Settings > General
+Glass theme,look,could,user request,yes,DWM blur-behind clipped to the shape
+Tasks and reminders page,pages,should,SmartNotch,yes,tasks.json; reminders fire on the notch
+AI agent usage (notch page and/or Dock),pages,should,user request,yes,Claude Code JSONL tokens + 5 h blocks; Codex rate_limits
+Google AI / Gemini search in the Dock + Win+G,dock,could,user request,yes,AI Mode URL (udm=50); Gemini gets the question via clipboard; Win+G only if Game Bar lets go
+Right-click Dock to pin an app,dock,should,WacOS,yes,empty-area menu + pin tray apps
+Download progress (size and speed),shell+dock,could,Intip,yes,no percentage: browsers keep the total size to themselves
+Desktop widgets (clock weather calendar reminders tasks notes drives system),desktop,should,user request,yes,one bottom-most window; region = cards; GPU from PDH counters
